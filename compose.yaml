@@ -12,6 +12,9 @@ services:
       PORT: 3010
       # Must match the URL in the browser, or SvelteKit's CSRF check rejects the restart/shutdown forms.
       ORIGIN: ${ORIGIN:-http://localhost:3010}
+      # Cloudflare Access token check; both empty turns it off.
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
       SSH_HOST: ${SSH_HOST:?set SSH_HOST in .env}
       SSH_PORT: ${SSH_PORT:-22}
       SSH_USER: ${SSH_USER:?set SSH_USER in .env}

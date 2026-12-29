@@ -85,6 +85,17 @@ If the package is private, run `docker login ghcr.io` first, using a GitHub toke
 
 The app listens on `127.0.0.1:3010` (set `SERVER_PORT` to change it). Put your authenticating proxy in front of it and set `ORIGIN` to the public URL, for example `https://server.example.com`.
 
+### Verify the Cloudflare Access token
+
+Recommended when Cloudflare Access is your proxy. Without it, anything that can reach port 3010 (another user or process on the server, or a tunnel rule without an Access policy) gets a shell. Add both values to the server's `.env`:
+
+```sh
+CF_ACCESS_TEAM_DOMAIN=yourteam.cloudflareaccess.com   # the domain of your Access login page
+CF_ACCESS_AUD=...   # Zero Trust → Access → Applications → your app → Application Audience (AUD) Tag
+```
+
+Then every request needs a token signed by Cloudflare for this application, including requests from `localhost`, so leave both unset for local development. Rejections are logged in `docker compose logs server`.
+
 ## Troubleshooting
 
 - **`ORIGIN` must match the URL in the browser.** Locally that's `http://localhost:3010`, not 127.0.0.1. Otherwise the power buttons and the terminal are rejected. Requests for any hostname other than `ORIGIN`'s or a loopback one get a 403, which blocks DNS rebinding.

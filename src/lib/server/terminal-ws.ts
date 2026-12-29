@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Client, ClientChannel } from 'ssh2';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
+import { ACCESS_HEADER, verifyAccess } from './access';
 import { allowedHost } from './host';
 import { connect } from './ssh';
 
@@ -36,6 +37,13 @@ export async function handleUpgrade(
 	if (url.pathname !== TERMINAL_PATH) return false;
 
 	if (!allowedHost(req.headers.host) || !sameOrigin(req)) return reject(socket, '403 Forbidden');
+
+	// Nothing else listens for errors until ws takes over; a reset during the check would crash us.
+	const destroy = () => socket.destroy();
+	socket.on('error', destroy);
+	const verified = await verifyAccess(req.headers[ACCESS_HEADER]);
+	if (!verified) return reject(socket, '403 Forbidden');
+	socket.off('error', destroy);
 
 	wss.handleUpgrade(req, socket, head, (ws) => void startSession(ws, url));
 	return true;
