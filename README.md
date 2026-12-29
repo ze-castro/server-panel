@@ -65,12 +65,16 @@ echo "from=\"172.16.0.0/12\",no-agent-forwarding,no-port-forwarding,no-X11-forwa
 echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff" \
   | sudo tee /etc/sudoers.d/server && sudo chmod 440 /etc/sudoers.d/server
 
-# 3. Disk temperatures: passwordless smartctl, only with the exact arguments the panel uses
+# 3. Disk temperatures: passwordless smartctl, only with the exact arguments the panel uses.
+# The rule uses regular expressions (sudo 1.9.10+) rather than *, which would also match extra options.
+# It is checked before being installed, because a broken sudoers file can lock you out of sudo.
 sudo apt install smartmontools
-sudo tee /etc/sudoers.d/server-smartctl >/dev/null <<EOF
-$USER ALL=(root) NOPASSWD: /usr/sbin/smartctl --json\=c -n standby -A -l scttempsts /dev/sd*, /usr/sbin/smartctl --json\=c -i -A /dev/nvme*
+rule=$(mktemp)
+cat > "$rule" <<EOF
+$USER ALL=(root) NOPASSWD: /usr/sbin/smartctl ^--json=c -n standby -A -l scttempsts /dev/sd[a-z]+\$, /usr/sbin/smartctl ^--json=c -i -A /dev/nvme[0-9]+n[0-9]+\$
 EOF
-sudo chmod 440 /etc/sudoers.d/server-smartctl && sudo visudo -c
+sudo visudo -cf "$rule" && sudo install -m 440 -o root -g root "$rule" /etc/sudoers.d/server-smartctl
+rm -f "$rule"
 
 # 4. Read the journal and Docker (log out and back in afterwards)
 sudo usermod -aG docker,systemd-journal $USER
