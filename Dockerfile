@@ -1,4 +1,4 @@
-# Images are pinned by digest; Dependabot proposes the updates.
+# Images are pinned by digest; update the version and digest by hand.
 FROM oven/bun:1.4.2@sha256:9114c058aeae42162ee16dd5084b95fe9473970bb6bcb5b232ab1630f0546895 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
