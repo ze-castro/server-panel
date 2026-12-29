@@ -9,5 +9,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!(await verifyAccess(event.request.headers.get(ACCESS_HEADER)))) {
 		return text('Cloudflare Access sign-in required.', { status: 403 });
 	}
-	return resolve(event);
+	const response = await resolve(event);
+	// The Content-Security-Policy is set in vite.config.ts.
+	response.headers.set('x-frame-options', 'DENY');
+	response.headers.set('x-content-type-options', 'nosniff');
+	response.headers.set('referrer-policy', 'same-origin');
+	return response;
 };

@@ -106,4 +106,5 @@ Then every request needs a token signed by Cloudflare for this application, incl
   - `host key mismatch`: `SSH_HOST_KEY_SHA256` must be the ed25519 fingerprint from step 2.
 - **GPU busy % missing on Intel:** the driver doesn't expose RC6 residency, so the bar shows the current clock speed instead.
 - **Disk temperatures missing:** test the exact command the panel runs, e.g. `sudo -n /usr/sbin/smartctl --json=c -n standby -A -l scttempsts /dev/sda`. A password prompt or "not allowed" means the sudoers rule doesn't match. Disk temps refresh every 30s; spun-down SATA disks show "Spun down" and aren't woken. eMMC and software RAID devices (md) have no temperature and aren't listed.
+- **"Content Security Policy" errors in the browser console:** the app only runs its own scripts, so anything your proxy injects (Cloudflare Web Analytics or Rocket Loader, for example) is blocked. Turn that feature off for this hostname.
 - **If your proxy runs in Docker:** remove `ports:` from `compose.yaml` and put both containers on a shared network.
