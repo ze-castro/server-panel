@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { Client, ClientChannel } from 'ssh2';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
+import { allowedHost } from './host';
 import { connect } from './ssh';
 
 export const TERMINAL_PATH = '/ws/terminal';
@@ -34,7 +35,7 @@ export async function handleUpgrade(
 	const url = new URL(req.url ?? '/', 'http://localhost');
 	if (url.pathname !== TERMINAL_PATH) return false;
 
-	if (!sameOrigin(req)) return reject(socket, '403 Forbidden');
+	if (!allowedHost(req.headers.host) || !sameOrigin(req)) return reject(socket, '403 Forbidden');
 
 	wss.handleUpgrade(req, socket, head, (ws) => void startSession(ws, url));
 	return true;

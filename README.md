@@ -87,7 +87,7 @@ The app listens on `127.0.0.1:3010` (set `SERVER_PORT` to change it). Put your a
 
 ## Troubleshooting
 
-- **`ORIGIN` must match the URL in the browser.** Locally that's `http://localhost:3010`, not 127.0.0.1. Otherwise the power buttons and the terminal are rejected.
+- **`ORIGIN` must match the URL in the browser.** Locally that's `http://localhost:3010`, not 127.0.0.1. Otherwise the power buttons and the terminal are rejected. Requests for any hostname other than `ORIGIN`'s or a loopback one get a 403, which blocks DNS rebinding.
 - **"Could not reach the server over SSH":** check the output of `bun run dev` or `docker compose logs server`.
   - `ECONNREFUSED` or a timeout: wrong host or port, or a firewall is blocking port 22 from Docker.
   - `All configured authentication methods failed`: the key isn't in the user's `~/.ssh/authorized_keys`.
