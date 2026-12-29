@@ -4,7 +4,10 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 /** Cloudflare adds this to every request that passed Access, including WebSocket upgrades. */
 export const ACCESS_HEADER = 'cf-access-jwt-assertion';
 
-type Verify = (token: string) => Promise<unknown>;
+type Verify = (token: string) => Promise<{ payload: { exp?: number } }>;
+
+/** expiresAt is in epoch milliseconds; Infinity when the check is off. */
+export type AccessSession = { expiresAt: number };
 
 let verifier: Verify | null | undefined;
 
@@ -27,19 +30,21 @@ function createVerifier(): Verify | null {
 		jwtVerify(token, keys, { issuer, audience, algorithms: ['RS256'], requiredClaims: ['exp'] });
 }
 
-/** True if the request carries a valid Access token for this application, or the check is off. */
-export async function verifyAccess(token: string | string[] | null | undefined): Promise<boolean> {
+/** Null unless the request carries a valid Access token for this application, or the check is off. */
+export async function verifyAccess(
+	token: string | string[] | null | undefined
+): Promise<AccessSession | null> {
 	if (verifier === undefined) verifier = createVerifier();
-	if (verifier === null) return true;
+	if (verifier === null) return { expiresAt: Infinity };
 	if (typeof token !== 'string' || !token) {
 		console.warn('[access] rejected a request without an Access token');
-		return false;
+		return null;
 	}
 	try {
-		await verifier(token);
-		return true;
+		const { payload } = await verifier(token);
+		return { expiresAt: payload.exp! * 1000 }; // exp is a required claim
 	} catch (err) {
 		console.warn('[access] rejected:', err instanceof Error ? err.message : err);
-		return false;
+		return null;
 	}
 }
