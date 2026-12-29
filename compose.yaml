@@ -8,6 +8,15 @@ services:
     image: ${SERVER_IMAGE:-server:local}
     build: .
     restart: unless-stopped
+    # The app needs no privileges and writes nothing to disk.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
     environment:
       PORT: 3010
       # Must match the URL in the browser, or SvelteKit's CSRF check rejects the restart/shutdown forms.
