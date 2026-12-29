@@ -38,7 +38,22 @@ export default defineConfig(({ mode }) => {
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				adapter: adapter()
+				adapter: adapter(),
+				// SvelteKit adds nonces for its own inline scripts.
+				csp: {
+					mode: 'auto',
+					directives: {
+						'default-src': ['self'],
+						'script-src': ['self'],
+						// xterm and the UI components set styles at runtime.
+						'style-src': ['self', 'unsafe-inline'],
+						'img-src': ['self', 'data:'],
+						'object-src': ['none'],
+						'base-uri': ['self'],
+						'form-action': ['self'],
+						'frame-ancestors': ['none']
+					}
+				}
 			}),
 			terminalWebSocket()
 		]
